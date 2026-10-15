@@ -32,7 +32,7 @@ class JobsScreen extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
-                ChoiceChip(
+                ChoiceChip( //выбор фильтра
                   label: const Text('All'),
                   selected: true,
                   onSelected: (_) {},
@@ -46,7 +46,7 @@ class JobsScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 ChoiceChip(
                   label: const Text('Remote'),
-                  selected: false,
+                  selected: true,
                   onSelected: (_) {},
                 ),
               ],
@@ -60,7 +60,7 @@ class JobsScreen extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               itemCount: mockVacancies.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
+              itemBuilder: (context, index) { //функция, которая описывает, как должна выглядеть одна карточка списка.
                 final vacancy = mockVacancies[index];
 
                 return VacancyCard(

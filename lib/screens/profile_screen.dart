@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'applications_screen.dart';
+import '../widgets/info_row.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -7,23 +8,22 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    //Возьми цвета, которые настроены для нашего приложения, и сохрани их в переменную colors
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Мой профиль'),
       ),
-      body: ListView( //озволяет прокручивать содержимое,
-        // если его становится больше, чем помещается на экране.
+
+      body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          CircleAvatar( //создаёт круглый аватар.
+          CircleAvatar(
             radius: 48,
-            backgroundColor: colors.primaryContainer, //цвет для контейнера/фона
+            backgroundColor: colors.primaryContainer,
             child: Icon(
               Icons.person,
               size: 52,
-              color: colors.onPrimaryContainer,//цвет текста/иконки НА primaryContainer
+              color: colors.onPrimaryContainer,
             ),
           ),
 
@@ -47,43 +47,31 @@ class ProfileScreen extends StatelessWidget {
 
           const SizedBox(height: 32),
 
-          Card(
-            child: ListTile(
-              leading: Icon(
-                Icons.school,
-                color: colors.primary,
-              ),
-              title: const Text('Образование'),
-              subtitle: const Text('4 курс, программная инженерия'),
-            ),
+          InfoRow(
+            icon: Icons.school,
+            label: 'Образование',
+            value: '4 курс, программная инженерия',
           ),
 
-          Card(
-            child: ListTile(
-              leading: Icon(
-                Icons.location_on,
-                color: colors.primary,
-              ),
-              title: const Text('Город'),
-              subtitle: const Text('Кишинёв'),
-            ),
+          InfoRow(
+            icon: Icons.location_on,
+            label: 'Город',
+            value: 'Кишинёв',
           ),
 
-          Card(
-            child: ListTile(
-              leading: Icon(
-                Icons.work,
-                color: colors.primary,
-              ),
-              title: const Text('Желаемая должность'),
-              subtitle: const Text('Junior Flutter Developer'),
-            ),
+          InfoRow(
+            icon: Icons.work,
+            label: 'Желаемая должность',
+            value: 'Junior Flutter Developer',
           ),
+
           Card(
             child: ListTile(
               leading: const Icon(Icons.description),
               title: const Text('My applications'),
-              subtitle: const Text('View your submitted applications'),
+              subtitle: const Text(
+                'View your submitted applications',
+              ),
               trailing: const Icon(Icons.arrow_forward_ios),
               onTap: () {
                 Navigator.push(
