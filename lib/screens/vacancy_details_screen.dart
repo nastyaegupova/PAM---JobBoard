@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../data/mock_data.dart';
 import '../widgets/info_row.dart';
-
+import 'package:provider/provider.dart';
+import '../models/saved_jobs_model.dart';
 class VacancyDetailsScreen extends StatelessWidget {
   final int id;
 
@@ -92,6 +93,15 @@ class VacancyDetailsScreen extends StatelessWidget {
               context.push('/jobs/apply');
             },
             child: const Text('Apply for this job'),
+          ),
+
+          const SizedBox(height: 12),
+
+          OutlinedButton(
+            onPressed: () {
+              context.read<SavedJobsModel>().add(vacancy);
+            },
+            child: const Text('Save job'),
           ),
         ],
       ),

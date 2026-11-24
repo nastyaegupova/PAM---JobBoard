@@ -9,6 +9,7 @@ import 'screens/vacancy_details_screen.dart';
 import 'screens/application_form_screen.dart';
 import 'screens/applications_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/saved_jobs_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/login',
@@ -36,6 +37,10 @@ final router = GoRouter(
                   builder: (context, state) {
                     return const ApplicationFormScreen();
                   },
+                ),
+                GoRoute(
+                  path: 'saved',
+                  builder: (context, state) => const SavedJobsScreen(),
                 ),
                 GoRoute(
                   path: ':id',

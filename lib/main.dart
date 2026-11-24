@@ -1,8 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'models/saved_jobs_model.dart';
 import 'router.dart';
 
 void main() {
-  runApp(const JobBoardApp());
+  runApp(
+    // Модель создаётся над всем приложением — её видят все экраны.
+    // create: фабрика (а не готовый объект) — Provider сам создаст и сам удалит.
+    ChangeNotifierProvider(
+      create: (_) => SavedJobsModel(),
+      child: const JobBoardApp(),
+    ),
+  );
 }
 
 class JobBoardApp extends StatelessWidget {
@@ -18,7 +28,7 @@ class JobBoardApp extends StatelessWidget {
           seedColor: Colors.blue,
         ),
       ),
-      routerConfig: router, //передали обхект router из router.dart
+      routerConfig: router, //передали объект router из router.dart
     );
   }
 }
