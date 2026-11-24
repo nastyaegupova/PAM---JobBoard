@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
+import '../data/vacancy.dart';
 
 class VacancyCard extends StatelessWidget { // передает их сбда
   final Vacancy vacancy;

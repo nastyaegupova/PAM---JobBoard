@@ -1,18 +1,4 @@
-class Vacancy {
-  final int id;
-  final String title;
-  final String company;
-  final String location;
-  final double salary;
-
-  const Vacancy(
-      this.id,
-      this.title,
-      this.company,
-      this.location,
-      this.salary,
-      );
-}
+import 'vacancy.dart';
 
 const mockVacancies = [
   Vacancy(

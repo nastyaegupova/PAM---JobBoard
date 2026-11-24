@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart'; // ChangeNotifier — это НЕ виджет
-import '../data/mock_data.dart'; // только класс Vacancy
+import '../data/vacancy.dart'; // только класс Vacancy
 
 // 1) наследуем метод который говорит всем экранам об обновлениях
 class SavedJobsModel extends ChangeNotifier {
