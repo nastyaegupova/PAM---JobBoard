@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'jobs_screen.dart';
-import 'profile_screen.dart';
+import 'package:go_router/go_router.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -39,12 +38,7 @@ class HomeScreen extends StatelessWidget {
               subtitle: const Text('Find your next job opportunity'),
               trailing: const Icon(Icons.arrow_forward_ios),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const JobsScreen(),
-                  ),
-                );
+                context.go('/jobs');
               },
             ),
           ),
@@ -59,12 +53,7 @@ class HomeScreen extends StatelessWidget {
               subtitle: const Text('View your personal information'),
               trailing: const Icon(Icons.arrow_forward_ios),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ProfileScreen(),
-                  ),
-                );
+                context.go('/profile');
               },
             ),
           ),

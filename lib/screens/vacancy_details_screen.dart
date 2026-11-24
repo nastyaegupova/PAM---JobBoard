@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../data/mock_data.dart';
-import 'application_form_screen.dart';
 import '../widgets/info_row.dart';
 
 class VacancyDetailsScreen extends StatelessWidget {
-  final Vacancy vacancy;
+  final int id;
 
   const VacancyDetailsScreen({
     super.key,
-    required this.vacancy,
+    required this.id,
   });
 
   @override
   Widget build(BuildContext context) {
+    final vacancy = mockVacancies.firstWhere(
+      (item) => item.id == id,
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Vacancy details'),
@@ -46,24 +50,22 @@ class VacancyDetailsScreen extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-        Card(
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.location_on),
-                title: const Text('Location'),
-                subtitle: Text(vacancy.location),
-              ),
-              ListTile(
-                leading: const Icon(Icons.payments),
-                title: const Text('Salary'),
-                subtitle: Text(
-                  '${vacancy.salary.toStringAsFixed(0)} MDL',
+          Card(
+            child: Column(
+              children: [
+                InfoRow(
+                  icon: Icons.location_on,
+                  label: 'Location',
+                  value: vacancy.location,
                 ),
-              ),
-            ],
+                InfoRow(
+                  icon: Icons.payments,
+                  label: 'Salary',
+                  value: '${vacancy.salary.toStringAsFixed(0)} MDL',
+                ),
+              ],
+            ),
           ),
-        ),
 
           const SizedBox(height: 24),
 
@@ -85,17 +87,12 @@ class VacancyDetailsScreen extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-      FilledButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const ApplicationFormScreen(),
-            ),
-          );
-        },
-        child: const Text('Apply for this job'),
-      ),
+          FilledButton(
+            onPressed: () {
+              context.push('/jobs/apply');
+            },
+            child: const Text('Apply for this job'),
+          ),
         ],
       ),
     );

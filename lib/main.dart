@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
-import 'screens/home_screen.dart';
-import 'screens/auth_screen.dart';
-import 'screens/profile_screen.dart';
+import 'router.dart';
 
-//Scaffold — это каркас одного экрана,
-// MaterialApp — основа всего приложения.
 void main() {
   runApp(const JobBoardApp());
 }
 
 class JobBoardApp extends StatelessWidget {
-  const JobBoardApp({super.key}); //Вот как создать объект этого класса
+  const JobBoardApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'JobBoard',
       theme: ThemeData(
         useMaterial3: true,
@@ -22,9 +18,7 @@ class JobBoardApp extends StatelessWidget {
           seedColor: Colors.blue,
         ),
       ),
-      home: const AuthScreen(),
-
-
+      routerConfig: router, //передали обхект router из router.dart
     );
   }
 }

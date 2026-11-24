@@ -1,29 +1,52 @@
 import 'package:flutter/material.dart';
-import 'package:pam1/screens/home_screen.dart';
-import 'package:pam1/screens/profile_screen.dart';
+import 'package:go_router/go_router.dart';
 
-class AuthScreen extends StatelessWidget {
+class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<AuthScreen> createState() => _AuthScreenState();
+}
 
+class _AuthScreenState extends State<AuthScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _login() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Login successful!'),
+      ),
+    );
+
+    context.go('/jobs');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('JobBoard'),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.search),
-          ),
-        ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(24),
           children: [
-            const SizedBox(height: 62),
+            const SizedBox(height: 48),
+
             const Text(
               'Start your job search!',
               style: TextStyle(
@@ -31,47 +54,63 @@ class AuthScreen extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 24),
 
-            const Text(
-              'Sign in to continue',
-              style: TextStyle(
-                fontSize: 16,
-              ),
-            ),
             const SizedBox(height: 12),
 
+            const Text('Sign in to continue'),
 
-            const TextField(
-              decoration: InputDecoration(
+            const SizedBox(height: 24),
+
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
                 labelText: 'Email',
                 border: OutlineInputBorder(),
               ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Email is required';
+                }
+
+                if (!value.contains('@')) {
+                  return 'Enter a valid email';
+                }
+
+                return null;
+              },
             ),
 
             const SizedBox(height: 16),
 
-            const TextField(
+            TextFormField(
+              controller: _passwordController,
               obscureText: true,
-              decoration: InputDecoration(
-                labelText: 'Pasword',
+              textInputAction: TextInputAction.done,
+              decoration: const InputDecoration(
+                labelText: 'Password',
                 border: OutlineInputBorder(),
               ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Password is required';
+                }
+
+                if (value.length < 6) {
+                  return 'Password must contain at least 6 characters';
+                }
+
+                return null;
+              },
             ),
 
             const SizedBox(height: 24),
 
-        FilledButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const HomeScreen(),
-              ),
-            );
-          },
-          child: const Text('Sign In'),
-        ),
+            FilledButton(
+              onPressed: _login,
+              child: const Text('Sign In'),
+            ),
           ],
         ),
       ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../data/mock_data.dart';
-import 'vacancy_details_screen.dart';
 import '../widgets/vacancy_card.dart';
 
 class JobsScreen extends StatelessWidget {
@@ -66,16 +66,7 @@ class JobsScreen extends StatelessWidget {
                 return VacancyCard(
                   vacancy: vacancy,
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return VacancyDetailsScreen(
-                            vacancy: vacancy,
-                          );
-                        },
-                      ),
-                    );
+                    context.push('/jobs/${vacancy.id}');
                   },
                 );
               },

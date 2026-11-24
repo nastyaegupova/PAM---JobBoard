@@ -1,6 +1,36 @@
 import 'package:flutter/material.dart';
-import 'applications_screen.dart';
+import 'package:go_router/go_router.dart';
 import '../widgets/info_row.dart';
+
+Future<void> _logout(BuildContext context) async {
+  final answer = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        title: const Text('Log out?'),
+        content: const Text('Are you sure you want to log out?'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
+            child: const Text('No'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
+            child: const Text('Yes, log out'),
+          ),
+        ],
+      );
+    },
+  );
+
+  if (answer == true && context.mounted) {
+    context.go('/login');
+  }
+}
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -11,9 +41,8 @@ class ProfileScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Мой профиль'),
+        title: const Text('My profile'),
       ),
-
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
@@ -31,7 +60,7 @@ class ProfileScreen extends StatelessWidget {
 
           const Center(
             child: Text(
-              'Анастасия Егупова',
+              'Anastasia Egupova',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -47,21 +76,21 @@ class ProfileScreen extends StatelessWidget {
 
           const SizedBox(height: 32),
 
-          InfoRow(
+          const InfoRow(
             icon: Icons.school,
-            label: 'Образование',
-            value: '4 курс, программная инженерия',
+            label: 'Education',
+            value: '4th year, Software Engineering',
           ),
 
-          InfoRow(
+          const InfoRow(
             icon: Icons.location_on,
-            label: 'Город',
-            value: 'Кишинёв',
+            label: 'City',
+            value: 'Chisinau',
           ),
 
-          InfoRow(
+          const InfoRow(
             icon: Icons.work,
-            label: 'Желаемая должность',
+            label: 'Desired position',
             value: 'Junior Flutter Developer',
           ),
 
@@ -74,12 +103,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               trailing: const Icon(Icons.arrow_forward_ios),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ApplicationsScreen(),
-                  ),
-                );
+                context.go('/applications');
               },
             ),
           ),
@@ -87,9 +111,9 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 16),
 
           FilledButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.edit),
-            label: const Text('Редактировать профиль'),
+            onPressed: () => _logout(context),
+            icon: const Icon(Icons.logout),
+            label: const Text('Log out'),
           ),
         ],
       ),
