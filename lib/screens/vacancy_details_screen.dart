@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../data/mock_data.dart';
+import '../models/vacancy_model.dart';
 import '../widgets/info_row.dart';
 import 'package:provider/provider.dart';
 import '../models/saved_jobs_model.dart';
@@ -14,9 +14,23 @@ class VacancyDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vacancy = mockVacancies.firstWhere(
-      (item) => item.id == id,
-    );
+    // watch в build: берём модель вакансий и следим за ней
+    final model = context.watch<VacancyModel>();
+
+    // ищем вакансию в МОДЕЛИ (а не в mock_data)
+    final vacancy = model.byId(id);
+
+    // вакансии нет — у этого два смысла:
+    if (vacancy == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Vacancy details')),
+        body: Center(
+          child: model.isLoading
+              ? const CircularProgressIndicator()       // список ещё грузится
+              : const Text('Vacancy does not exist'),   // загружен, а такой нет
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(

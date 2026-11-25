@@ -1,15 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'data/mock_vacancy_repository.dart';
 import 'models/saved_jobs_model.dart';
+import 'models/vacancy_model.dart';
 import 'router.dart';
 
 void main() {
+  // 1) создаём фейковый сервер (на L5 тут будет настоящий)
+  final repository = MockVacancyRepository();
+
   runApp(
-    // Модель создаётся над всем приложением — её видят все экраны.
-    // create: фабрика (а не готовый объект) — Provider сам создаст и сам удалит.
-    ChangeNotifierProvider(
-      create: (_) => SavedJobsModel(),
+    // несколько моделей наверху — MultiProvider
+    MultiProvider(
+      providers: [
+        // сам сервер — для переключателя «сломать сеть» в профиле (Задание 7)
+        Provider<MockVacancyRepository>.value(value: repository),
+
+        // 2) + 3) модель вакансий: получает сервер и сразу загружает
+        ChangeNotifierProvider(
+          create: (_) => VacancyModel(repository)..load(),
+        ),
+
+        // модель сохранённых (из Задания 2)
+        ChangeNotifierProvider(create: (_) => SavedJobsModel()),
+      ],
       child: const JobBoardApp(),
     ),
   );
@@ -28,7 +43,7 @@ class JobBoardApp extends StatelessWidget {
           seedColor: Colors.blue,
         ),
       ),
-      routerConfig: router, //передали объект router из router.dart
+      routerConfig: router,
     );
   }
 }
