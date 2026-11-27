@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-
-import 'data/mock_data.dart';
 import 'widgets/app_shell.dart';
 import 'screens/auth_screen.dart';
 import 'screens/jobs_screen.dart';

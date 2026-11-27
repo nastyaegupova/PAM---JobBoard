@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../data/mock_application_repository.dart';
+import '../data/mock_vacancy_repository.dart';
 import '../widgets/info_row.dart';
 
 Future<void> _logout(BuildContext context) async {
@@ -32,8 +36,16 @@ Future<void> _logout(BuildContext context) async {
   }
 }
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  // положение переключателя — нужно только этому экрану → setState
+  bool _simulateError = false;
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +118,23 @@ class ProfileScreen extends StatelessWidget {
                 context.go('/applications');
               },
             ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Леса для демонстрации: единственное место UI, которое знает о mock.
+          // Исчезнет на L5 вместе с mock-серверами.
+          SwitchListTile(
+            title: const Text('Simulate network error'),
+            subtitle: const Text('Every request will fail'),
+            secondary: const Icon(Icons.wifi_off),
+            value: _simulateError,
+            onChanged: (value) {
+              setState(() => _simulateError = value); // переключатель на экране
+              // «ломаем» оба фейковых сервера (read — это действие)
+              context.read<MockVacancyRepository>().simulateError = value;
+              context.read<MockApplicationRepository>().simulateError = value;
+            },
           ),
 
           const SizedBox(height: 16),
