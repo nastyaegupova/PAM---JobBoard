@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../data/application.dart';
+import '../models/applications_model.dart';
+import '../models/vacancy_model.dart';
 
 class ApplicationFormScreen extends StatefulWidget {
   const ApplicationFormScreen({super.key});
@@ -18,7 +23,8 @@ class _ApplicationFormScreenState
   final _emailController = TextEditingController();
   final _coverLetterController = TextEditingController();
 
-  String? _selectedVacancy;
+  int? _selectedVacancyId; // номер выбранной вакансии (раньше был текст)
+  bool _sending = false;    // идёт отправка? (эфемерное состояние → setState)
 
   @override
   void dispose() {
@@ -28,22 +34,49 @@ class _ApplicationFormScreenState
     super.dispose();
   }
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) {
+  // сегодняшняя дата в виде «27 November 2026»
+  String _today() {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June', 'July',
+      'August', 'September', 'October', 'November', 'December',
+    ];
+    final now = DateTime.now();
+    return '${now.day.toString().padLeft(2, '0')} ${months[now.month - 1]} ${now.year}';
+  }
+
+  // валидный submit ПИШЕТ отклик через модель → repository
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return; // валидация из L3 — без изменений
+
+    // находим выбранную вакансию в модели вакансий
+    final vacancy = context.read<VacancyModel>().byId(_selectedVacancyId!)!;
+
+    // собираем отклик из формы; id = 0 — настоящий номер даст сервер
+    final draft = Application(
+      0,
+      vacancy.title,
+      vacancy.company,
+      _today(),
+      'Sent',
+    );
+
+    setState(() => _sending = true);
+    // отпарвляем вакансию
+    final error = await context.read<ApplicationsModel>().add(draft);
+    if (!mounted) return; // экран могли закрыть, пока ждали ответ
+    setState(() => _sending = false);
+
+    if (error != null) {
+      // ошибка — показываем, данные остаются в полях
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
       return;
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Application sent'),
-      ),
+      const SnackBar(content: Text('Application sent')),
     );
-
-    Future.delayed(const Duration(milliseconds: 700), () {
-      if (mounted) {
-        context.pop();
-      }
-    });
+    context.pop(); // список откликов УЖЕ обновился — notifyListeners
   }
 
   @override
@@ -107,29 +140,23 @@ class _ApplicationFormScreenState
 
             const SizedBox(height: 16),
 
-            DropdownButtonFormField<String>(
-              value: _selectedVacancy,
+            // вакансии для выбора берём из МОДЕЛИ, а не пишем руками
+            DropdownButtonFormField<int>(
+              value: _selectedVacancyId,
               decoration: const InputDecoration(
                 labelText: 'Select a vacancy',
                 border: OutlineInputBorder(),
               ),
-              items: const [
-                DropdownMenuItem(
-                  value: 'python',
-                  child: Text('Junior Python Developer'),
-                ),
-                DropdownMenuItem(
-                  value: 'data',
-                  child: Text('Data Analyst'),
-                ),
-                DropdownMenuItem(
-                  value: 'business',
-                  child: Text('Business Analyst'),
-                ),
+              items: [
+                for (final v in context.watch<VacancyModel>().vacancies)
+                  DropdownMenuItem(
+                    value: v.id,
+                    child: Text('${v.title} — ${v.company}'),
+                  ),
               ],
               onChanged: (value) {
                 setState(() {
-                  _selectedVacancy = value;
+                  _selectedVacancyId = value;
                 });
               },
               validator: (value) {
@@ -167,8 +194,14 @@ class _ApplicationFormScreenState
             const SizedBox(height: 24),
 
             FilledButton(
-              onPressed: _save,
-              child: const Text('Send application'),
+              onPressed: _sending ? null : _save, // пока отправляем — кнопка неактивна
+              child: _sending
+                  ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+                  : const Text('Send application'),
             ),
           ],
         ),
