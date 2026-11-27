@@ -1,25 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'data/mock_application_repository.dart';
 import 'data/mock_vacancy_repository.dart';
+import 'models/applications_model.dart';
 import 'models/saved_jobs_model.dart';
 import 'models/vacancy_model.dart';
 import 'router.dart';
 
 void main() {
-  // 1) создаём фейковый сервер (на L5 тут будет настоящий)
-  final repository = MockVacancyRepository();
+  // ЗДЕСЬ (и только здесь) выбираем источники данных.
+  // На L5 тут будут настоящие серверы — и больше ничего не меняется.
+  final vacancyRepository = MockVacancyRepository();
+  final applicationRepository = MockApplicationRepository();
 
   runApp(
-    // несколько моделей наверху — MultiProvider
     MultiProvider(
       providers: [
-        // сам сервер — для переключателя «сломать сеть» в профиле (Задание 7)
-        Provider<MockVacancyRepository>.value(value: repository),
+        // фейковые серверы — для переключателя «сломать сеть» в профиле (Задание 7)
+        Provider<MockVacancyRepository>.value(value: vacancyRepository),
+        Provider<MockApplicationRepository>.value(value: applicationRepository),
 
-        // 2) + 3) модель вакансий: получает сервер и сразу загружает
+        // модель вакансий: получает сервер вакансий и сразу грузит
         ChangeNotifierProvider(
-          create: (_) => VacancyModel(repository)..load(),
+          create: (_) => VacancyModel(vacancyRepository)..load(),
+        ),
+
+        // модель откликов: получает сервер откликов и сразу грузит
+        ChangeNotifierProvider(
+          create: (_) => ApplicationsModel(applicationRepository)..load(),
         ),
 
         // модель сохранённых (из Задания 2)
