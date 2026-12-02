@@ -53,3 +53,5 @@ tmp_report/
 *.docx
 *.zip
 tmp_*.py
+pdf_extract.txt
+tmp_*.png
